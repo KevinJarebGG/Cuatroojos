@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cuatro Ojos - Gestor de Tareas Jerárquico</title>
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* =============== VARIABLES CSS =============== */
+    :root {
+      --primary-color: #4a6fa5;
+      --primary-dark: #385d8a;
+      --secondary-color: #6c757d;
+      --success-color: #28a745;
+      --danger-color: #dc3545;
+      --warning-color: #ffc107;
+      --info-color: #17a2b8;
+      --light-color: #f8f9fa;
+      --dark-color: #343a40;
+      --gray-color: #e9ecef;
+      --border-radius: 10px;
+      --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      --transition: all 0.3s ease;
+    }
+
+    /* =============== ESTILOS GENERALES =============== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      padding: 20px;
+      min-height: 100vh;
+      color: var(--dark-color);
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* =============== HEADER =============== */
+    .app-header {
+      text-align: center;
+      padding: 20px;
+      background: white;
+      border-radius: var(--border-radius);
+      box-shadow: var(--box-shadow);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 10px;
+    }
+
+    .logo i {
+      font-size: 2.5rem;
+      color: var(--primary-color);
+    }
+
+    .logo h1 {
+      color: var(--primary-color);
+      font-size: 2.5rem;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      color: var(--secondary-color);
+      font-size: 1.1rem;
+      font-weight: 400;
+    }
+
+    /* =============== CARDS =============== */
+    .card {
+      background: white;
+      border-radius: var(--border-radius);
+      padding: 25px;
+      box-shadow: var(--box-shadow);
+    }
+
+    .card h2 {
+      color: var(--primary-color);
+      margin-bottom: 20px;
+      font-size: 1.4rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* =============== INPUT SECTION =============== */
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    #taskInput {
+      padding: 15px;
+      border: 2px solid var(--gray-color);
+      border-radius: var(--border-radius);
+      font-size: 16px;
+      transition: var(--transition);
+    }
+
+    #taskInput:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(74, 111, 165, 0.1);
+    }
+
+    .button-group {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    /* =============== SEARCH SECTION =============== */
+    .search-group {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .search-input-wrapper {
+      position: relative;
+    }
+
+    .search-input-wrapper i {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--secondary-color);
+    }
+
+    #searchInput {
+      width: 100%;
+      padding: 15px 15px 15px 45px;
+      border: 2px solid var(--gray-color);
+      border-radius: var(--border-radius);
+      font-size: 16px;
+    }
+
+    .search-buttons {
+      display: flex;
+      gap: 12px;
+    }
+
+    /* =============== STATS SECTION =============== */
+    .stats-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 20px;
+    }
+
+    .stat-item {
+      text-align: center;
+      padding: 15px;
+      background: var(--light-color);
+      border-radius: var(--border-radius);
+      transition: var(--transition);
+    }
+
+    .stat-item:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .stat-value {
+      display: block;
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--primary-color);
+      margin-bottom: 5px;
+    }
+
+    .stat-label {
+      color: var(--secondary-color);
+      font-size: 0.9rem;
+    }
+
+    /* =============== TASKS SECTION =============== */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .tasks-container {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      min-height: 200px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 50px 20px;
+      color: var(--secondary-color);
+    }
+
+    .empty-state i {
+      font-size: 4rem;
+      margin-bottom: 20px;
+      color: var(--gray-color);
+    }
+
+    .empty-state h3 {
+      margin-bottom: 10px;
+      color: var(--secondary-color);
+    }
+
+    /* =============== TASK ITEMS =============== */
+    .task-item {
+      background: white;
+      border: 2px solid var(--gray-color);
+      border-radius: var(--border-radius);
+      padding: 20px;
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .task-item:hover {
+      border-color: var(--primary-color);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .task-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 15px;
+      gap: 15px;
+    }
+
+    .task-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--dark-color);
+      flex: 1;
+      word-break: break-word;
+    }
+
+    .task-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .subtasks {
+      margin-top: 15px;
+      padding-left: 20px;
+      border-left: 3px solid var(--gray-color);
+      display: none;
+    }
+
+    .subtasks.expanded {
+      display: block;
+    }
+
+    .subtask-item {
+      background: var(--light-color);
+      padding: 12px 15px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: var(--transition);
+    }
+
+    .subtask-item:hover {
+      background: #e9ecef;
+      transform: translateX(5px);
+    }
+
+    .subtask-title {
+      flex: 1;
+      word-break: break-word;
+    }
+
+    .subtask-actions {
+      display: flex;
+      gap: 5px;
+      opacity: 0;
+      transition: var(--transition);
+    }
+
+    .subtask-item:hover .subtask-actions {
+      opacity: 1;
+    }
+
+    /* =============== BOTONES =============== */
+    .btn {
+      padding: 12px 20px;
+      border: none;
+      border-radius: var(--border-radius);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: var(--transition);
+    }
+
+    .btn-primary {
+      background-color: var(--primary-color);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-secondary {
+      background-color: var(--secondary-color);
+      color: white;
+    }
+
+    .btn-secondary:hover {
+      background-color: #5a6268;
+      transform: translateY(-2px);
+    }
+
+    .btn-danger {
+      background-color: var(--danger-color);
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background-color: #c82333;
+      transform: translateY(-2px);
+    }
+
+    .btn-success {
+      background-color: var(--success-color);
+      color: white;
+    }
+
+    .btn-success:hover {
+      background-color: #218838;
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      background-color: transparent;
+      color: var(--primary-color);
+      border: 2px solid var(--primary-color);
+    }
+
+    .btn-outline:hover {
+      background-color: var(--primary-color);
+      color: white;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+
+    .btn-icon {
+      padding: 8px;
+      width: 36px;
+      height: 36px;
+    }
+
+    /* =============== MODAL =============== */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 30px;
+      border-radius: var(--border-radius);
+      width: 90%;
+      max-width: 500px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      animation: modalFadeIn 0.3s ease;
+    }
+
+    @keyframes modalFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .modal h2 {
+      margin-bottom: 20px;
+      color: var(--primary-color);
+    }
+
+    #subtaskInput,
+    #editInput {
+      width: 100%;
+      padding: 15px;
+      margin-bottom: 20px;
+      border: 2px solid var(--gray-color);
+      border-radius: var(--border-radius);
+      font-size: 16px;
+    }
+
+    .modal-buttons {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+    }
+
+    /* =============== FOOTER =============== */
+    .app-footer {
+      text-align: center;
+      padding: 20px;
+      color: var(--secondary-color);
+      font-size: 0.9rem;
+    }
+
+    .footer-info {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: #6c757d;
+    }
+
+    /* =============== RESPONSIVE =============== */
+    @media (max-width: 768px) {
+      .button-group,
+      .search-buttons,
+      .stats-container {
+        grid-template-columns: 1fr;
+      }
+      
+      .section-header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      
+      .actions {
+        justify-content: center;
+      }
+      
+      .modal-content {
+        width: 95%;
+        padding: 20px;
+      }
+    }
+
+    /* =============== ANIMACIONES =============== */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .task-item {
+      animation: fadeIn 0.3s ease;
+    }
+
+    /* =============== BADGE PARA SUBTAREAS =============== */
+    .subtask-count {
+      background-color: var(--primary-color);
+      color: white;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      margin-left: 10px;
+    }
+
+    /* =============== TOGGLE PARA SUBTAREAS =============== */
+    .toggle-btn {
+      background: none;
+      border: none;
+      color: var(--primary-color);
+      cursor: pointer;
+      font-size: 1.2rem;
+      transition: var(--transition);
+    }
+
+    .toggle-btn:hover {
+      transform: scale(1.2);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="app-header">
+      <div class="logo">
+        <i class="fas fa-eye"></i>
+        <i class="fas fa-eye"></i>
+        <h1>Cuatro Ojos</h1>
+      </div>
+      <p class="subtitle">Gestor de Tareas Jerárquico</p>
+    </header>
+    
+    <!-- Panel de entrada de tareas -->
+    <section class="card input-section">
+      <h2><i class="fas fa-plus-circle"></i> Nueva Tarea Principal</h2>
+      <div class="input-group">
+        <input type="text" id="taskInput" placeholder="Título de la tarea principal..." />
+        <div class="button-group">
+          <button id="addStartBtn" class="btn btn-primary">
+            <i class="fas fa-arrow-circle-up"></i> Añadir al inicio
+          </button>
+          <button id="addEndBtn" class="btn btn-primary">
+            <i class="fas fa-arrow-circle-down"></i> Añadir al final
+          </button>
+          <button id="removeStartBtn" class="btn btn-danger">
+            <i class="fas fa-trash"></i> Eliminar inicio
+          </button>
+          <button id="removeEndBtn" class="btn btn-danger">
+            <i class="fas fa-trash"></i> Eliminar final
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Búsqueda -->
+    <section class="card search-section">
+      <h2><i class="fas fa-search"></i> Buscar Tareas</h2>
+      <div class="search-group">
+        <div class="search-input-wrapper">
+          <i class="fas fa-search"></i>
+          <input type="text" id="searchInput" placeholder="Buscar tarea principal..." />
+        </div>
+        <div class="search-buttons">
+          <button id="searchBtn" class="btn btn-secondary">
+            <i class="fas fa-search"></i> Buscar
+          </button>
+          <button id="clearBtn" class="btn btn-outline">
+            <i class="fas fa-eraser"></i> Limpiar
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Estadísticas -->
+    <section class="card stats-section">
+      <h2><i class="fas fa-chart-bar"></i> Estadísticas</h2>
+      <div class="stats-container">
+        <div class="stat-item">
+          <span class="stat-value" id="totalTasks">0</span>
+          <span class="stat-label">Tareas principales</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value" id="totalSubtasks">0</span>
+          <span class="stat-label">Subtareas totales</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value" id="avgSubtasks">0</span>
+          <span class="stat-label">Subtareas promedio</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lista de tareas -->
+    <section class="card tasks-section">
+      <div class="section-header">
+        <h2><i class="fas fa-tasks"></i> Lista de Tareas</h2>
+        <div class="actions">
+          <button id="collapseAllBtn" class="btn btn-outline">
+            <i class="fas fa-chevron-up"></i> Colapsar todo
+          </button>
+          <button id="expandAllBtn" class="btn btn-outline">
+            <i class="fas fa-chevron-down"></i> Expandir todo
+          </button>
+        </div>
+      </div>
+      <div id="tasksContainer" class="tasks-container">
+        <div class="empty-state" id="emptyState">
+          <i class="fas fa-clipboard-list"></i>
+          <h3>No hay tareas</h3>
+          <p>¡Comienza añadiendo tu primera tarea principal!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>© 2023 Cuatro Ojos - Gestor de Tareas Jerárquico</p>
+      <p class="footer-info">Total de tareas en memoria: <span id="memoryCount">0</span></p>
+    </footer>
+  </div>
+
+  <!-- Modal para subtareas -->
+  <div id="subtaskModal" class="modal">
+    <div class="modal-content">
+      <h2><i class="fas fa-plus"></i> Nueva Subtarea</h2>
+      <input type="text" id="subtaskInput" placeholder="Título de la subtarea..." />
+      <div class="modal-buttons">
+        <button id="cancelSubtaskBtn" class="btn btn-outline">Cancelar</button>
+        <button id="saveSubtaskBtn" class="btn btn-primary">Guardar Subtarea</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal para editar tarea -->
+  <div id="editModal" class="modal">
+    <div class="modal-content">
+      <h2><i class="fas fa-edit"></i> Editar Tarea</h2>
+      <input type="text" id="editInput" placeholder="Nuevo título..." />
+      <div class="modal-buttons">
+        <button id="cancelEditBtn" class="btn btn-outline">Cancelar</button>
+        <button id="saveEditBtn" class="btn btn-primary">Guardar Cambios</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =============== DATOS EN MEMORIA ===============
+    let tasks = [];
+    let currentTaskIndex = null;
+    let currentEditIndex = null;
+    let currentEditType = null; // 'task' o 'subtask'
+
+    // =============== REFERENCIAS DOM ===============
+    const taskInput = document.getElementById('taskInput');
+    const addStartBtn = document.getElementById('addStartBtn');
+    const addEndBtn = document.getElementById('addEndBtn');
+    const removeStartBtn = document.getElementById('removeStartBtn');
+    const removeEndBtn = document.getElementById('removeEndBtn');
+    const searchInput = document.getElementById('searchInput');
+    const searchBtn = document.getElementById('searchBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const tasksContainer = document.getElementById('tasksContainer');
+    const emptyState = document.getElementById('emptyState');
+    const totalTasksEl = document.getElementById('totalTasks');
+    const totalSubtasksEl = document.getElementById('totalSubtasks');
+    const avgSubtasksEl = document.getElementById('avgSubtasks');
+    const memoryCountEl = document.getElementById('memoryCount');
+    const collapseAllBtn = document.getElementById('collapseAllBtn');
+    const expandAllBtn = document.getElementById('expandAllBtn');
+
+    // Modal elements
+    const subtaskModal = document.getElementById('subtaskModal');
+    const subtaskInput = document.getElementById('subtaskInput');
+    const cancelSubtaskBtn = document.getElementById('cancelSubtaskBtn');
+    const saveSubtaskBtn = document.getElementById('saveSubtaskBtn');
+
+    const editModal = document.getElementById('editModal');
+    const editInput = document.getElementById('editInput');
+    const cancelEditBtn = document.getElementById('cancelEditBtn');
+    const saveEditBtn = document.getElementById('saveEditBtn');
+
+    // =============== FUNCIONES ===============
+
+    // Actualizar estadísticas
+    function updateStats() {
+      const totalTasks = tasks.length;
+      const totalSubtasks = tasks.reduce((sum, task) => sum + task.subtasks.length, 0);
+      const avgSubtasks = totalTasks > 0 ? (totalSubtasks / totalTasks).toFixed(1) : 0;
+
+      totalTasksEl.textContent = totalTasks;
+      totalSubtasksEl.textContent = totalSubtasks;
+      avgSubtasksEl.textContent = avgSubtasks;
+      memoryCountEl.textContent = totalTasks + totalSubtasks;
+    }
+
+    // Mostrar/ocultar estado vacío
+    function updateEmptyState() {
+      if (tasks.length === 0) {
+        emptyState.classList.remove('hidden');
+        tasksContainer.innerHTML = '';
+        tasksContainer.appendChild(emptyState);
+      } else {
+        emptyState.classList.add('hidden');
+      }
+    }
+
+    // Renderizar tareas
+    function renderTasks(filteredTasks = null) {
+      tasksContainer.innerHTML = '';
+      const tasksToShow = filteredTasks || tasks;
+
+      if (tasksToShow.length === 0) {
+        updateEmptyState();
+        updateStats();
+        return;
+      }
+
+      tasksToShow.forEach((task, index) => {
+        const taskEl = document.createElement('div');
+        taskEl.className = 'task-item';
+        taskEl.dataset.index = index;
+
+        // Header de la tarea
+        const headerEl = document.createElement('div');
+        headerEl.className = 'task-header';
+
+        const titleContainer = document.createElement('div');
+        titleContainer.style.flex = '1';
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'task-title';
+        titleEl.textContent = task.title;
+
+        const subtaskCountEl = document.createElement('span');
+        subtaskCountEl.className = 'subtask-count';
+        subtaskCountEl.textContent = `${task.subtasks.length} subtarea(s)`;
+
+        titleContainer.appendChild(titleEl);
+        titleContainer.appendChild(subtaskCountEl);
+
+        // Acciones de la tarea
+        const actionsEl = document.createElement('div');
+        actionsEl.className = 'task-actions';
+
+        const editBtn = document.createElement('button');
+        editBtn.className = 'btn btn-sm btn-success';
+        editBtn.innerHTML = '<i class="fas fa-edit"></i>';
+        editBtn.title = 'Editar tarea';
+        editBtn.onclick = (e) => {
+          e.stopPropagation();
+          openEditModal(index, 'task');
+        };
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.className = 'btn btn-sm btn-danger';
+        deleteBtn.innerHTML = '<i class="fas fa-trash"></i>';
+        deleteBtn.title = 'Eliminar tarea';
+        deleteBtn.onclick = (e) => {
+          e.stopPropagation();
+          deleteTask(index);
+        };
+
+        const toggleBtn = document.createElement('button');
+        toggleBtn.className = 'btn btn-sm btn-outline toggle-btn';
+        toggleBtn.innerHTML = '<i class="fas fa-chevron-down"></i>';
+        toggleBtn.onclick = (e) => {
+          e.stopPropagation();
+          toggleSubtasks(index);
+        };
+
+        actionsEl.appendChild(editBtn);
+        actionsEl.appendChild(deleteBtn);
+        actionsEl.appendChild(toggleBtn);
+
+        headerEl.appendChild(titleContainer);
+        headerEl.appendChild(actionsEl);
+
+        // Subtareas
+        const subtasksEl = document.createElement('div');
+        subtasksEl.className = 'subtasks';
+        subtasksEl.id = `subtasks-${index}`;
+
+        task.subtasks.forEach((subtask, subIndex) => {
+          const subtaskEl = document.createElement('div');
+          subtaskEl.className = 'subtask-item';
+
+          const subtaskTitle = document.createElement('div');
+          subtaskTitle.className = 'subtask-title';
+          subtaskTitle.textContent = subtask.title;
+
+          const subtaskActions = document.createElement('div');
+          subtaskActions.className = 'subtask-actions';
+
+          const editSubBtn = document.createElement('button');
+          editSubBtn.className = 'btn btn-icon btn-sm btn-success';
+          editSubBtn.innerHTML = '<i class="fas fa-edit"></i>';
+          editSubBtn.title = 'Editar subtarea';
+          editSubBtn.onclick = (e) => {
+            e.stopPropagation();
+            openEditModal(index, 'subtask', subIndex);
+          };
+
+          const deleteSubBtn = document.createElement('button');
+          deleteSubBtn.className = 'btn btn-icon btn-sm btn-danger';
+          deleteSubBtn.innerHTML = '<i class="fas fa-trash"></i>';
+          deleteSubBtn.title = 'Eliminar subtarea';
+          deleteSubBtn.onclick = (e) => {
+            e.stopPropagation();
+            deleteSubtask(index, subIndex);
+          };
+
+          const moveUpBtn = document.createElement('button');
+          moveUpBtn.className = 'btn btn-icon btn-sm btn-outline';
+          moveUpBtn.innerHTML = '<i class="fas fa-arrow-up"></i>';
+          moveUpBtn.title = 'Mover arriba';
+          moveUpBtn.onclick = (e) => {
+            e.stopPropagation();
+            moveSubtask(index, subIndex, -1);
+          };
+
+          const moveDownBtn = document.createElement('button');
+          moveDownBtn.className = 'btn btn-icon btn-sm btn-outline';
+          moveDownBtn.innerHTML = '<i class="fas fa-arrow-down"></i>';
+          moveDownBtn.title = 'Mover abajo';
+          moveDownBtn.onclick = (e) => {
+            e.stopPropagation();
+            moveSubtask(index, subIndex, 1);
+          };
+
+          subtaskActions.appendChild(editSubBtn);
+          subtaskActions.appendChild(deleteSubBtn);
+          subtaskActions.appendChild(moveUpBtn);
+          subtaskActions.appendChild(moveDownBtn);
+
+          subtaskEl.appendChild(subtaskTitle);
+          subtaskEl.appendChild(subtaskActions);
+          subtasksEl.appendChild(subtaskEl);
+        });
+
+        // Botón para añadir subtarea
+        const addSubtaskBtn = document.createElement('button');
+        addSubtaskBtn.className = 'btn btn-sm btn-primary';
+        addSubtaskBtn.innerHTML = '<i class="fas fa-plus"></i> Añadir Subtarea';
+        addSubtaskBtn.onclick = (e) => {
+          e.stopPropagation();
+          openSubtaskModal(index);
+        };
+
+        taskEl.appendChild(headerEl);
+        taskEl.appendChild(subtasksEl);
+        taskEl.appendChild(addSubtaskBtn);
+        tasksContainer.appendChild(taskEl);
+      });
+
+      updateStats();
+      updateEmptyState();
+    }
+
+    // =============== FUNCIONES PARA SUBTAREAS ===============
+
+    function openSubtaskModal(taskIndex) {
+      currentTaskIndex = taskIndex;
+      subtaskInput.value = '';
+      subtaskModal.style.display = 'flex';
+      subtaskInput.focus();
+    }
+
+    function closeSubtaskModal() {
+      subtaskModal.style.display = 'none';
+      currentTaskIndex = null;
+    }
+
+    function addSubtask() {
+      const title = subtaskInput.value.trim();
+      if (title === '') {
+        alert('El título de la subtarea no puede estar vacío.');
+        return;
+      }
+
+      if (currentTaskIndex !== null) {
+        tasks[currentTaskIndex].subtasks.push({ title });
+        renderTasks();
+        closeSubtaskModal();
+      }
+    }
+
+    function deleteSubtask(taskIndex, subtaskIndex) {
+      if (confirm('¿Estás seguro de que quieres eliminar esta subtarea?')) {
+        tasks[taskIndex].subtasks.splice(subtaskIndex, 1);
+        renderTasks();
+      }
+    }
+
+    function moveSubtask(taskIndex, subtaskIndex, direction) {
+      const subtasks = tasks[taskIndex].subtasks;
+      const newIndex = subtaskIndex + direction;
+
+      if (newIndex >= 0 && newIndex < subtasks.length) {
+        [subtasks[subtaskIndex], subtasks[newIndex]] = [subtasks[newIndex], subtasks[subtaskIndex]];
+        renderTasks();
+      }
+    }
+
+    // =============== FUNCIONES PARA EDITAR ===============
+
+    function openEditModal(index, type, subIndex = null) {
+      currentEditIndex = index;
+      currentEditType = type;
+      
+      if (type === 'task') {
+        editInput.value = tasks[index].title;
+        editModal.querySelector('h2').innerHTML = '<i class="fas fa-edit"></i> Editar Tarea Principal';
+      } else if (type === 'subtask') {
+        editInput.value = tasks[index].subtasks[subIndex].title;
+        currentEditIndex = { taskIndex: index, subIndex: subIndex };
+        editModal.querySelector('h2').innerHTML = '<i class="fas fa-edit"></i> Editar Subtarea';
+      }
+      
+      editModal.style.display = 'flex';
+      editInput.focus();
+    }
+
+    function closeEditModal() {
+      editModal.style.display = 'none';
+      currentEditIndex = null;
+      currentEditType = null;
+    }
+
+    function saveEdit() {
+      const newTitle = editInput.value.trim();
+      if (newTitle === '') {
+        alert('El título no puede estar vacío.');
+        return;
+      }
+
+      if (currentEditType === 'task') {
+        tasks[currentEditIndex].title = newTitle;
+      } else if (currentEditType === 'subtask') {
+        tasks[currentEditIndex.taskIndex].subtasks[currentEditIndex.subIndex].title = newTitle;
+      }
+
+      renderTasks();
+      closeEditModal();
+    }
+
+    // =============== FUNCIONES PARA TAREAS ===============
+
+    function deleteTask(taskIndex) {
+      if (confirm('¿Estás seguro de que quieres eliminar esta tarea y todas sus subtareas?')) {
+        tasks.splice(taskIndex, 1);
+        renderTasks();
+      }
+    }
+
+    function toggleSubtasks(taskIndex) {
+      const subtasksEl = document.getElementById(`subtasks-${taskIndex}`);
+      const toggleBtn = subtasksEl.parentElement.querySelector('.toggle-btn i');
+      
+      if (subtasksEl.classList.contains('expanded')) {
+        subtasksEl.classList.remove('expanded');
+        toggleBtn.className = 'fas fa-chevron-down';
+      } else {
+        subtasksEl.classList.add('expanded');
+        toggleBtn.className = 'fas fa-chevron-up';
+      }
+    }
+
+    function collapseAllSubtasks() {
+      document.querySelectorAll('.subtasks').forEach(el => {
+        el.classList.remove('expanded');
+        const toggleBtn = el.parentElement.querySelector('.toggle-btn i');
+        if (toggleBtn) {
+          toggleBtn.className = 'fas fa-chevron-down';
+        }
+      });
+    }
+
+    function expandAllSubtasks() {
+      document.querySelectorAll('.subtasks').forEach(el => {
+        el.classList.add('expanded');
+        const toggleBtn = el.parentElement.querySelector('.toggle-btn i');
+        if (toggleBtn) {
+          toggleBtn.className = 'fas fa-chevron-up';
+        }
+      });
+    }
+
+    // =============== VALIDAR ENTRADA ===============
+
+    function validateTaskInput() {
+      const title = taskInput.value.trim();
+      if (title === '') {
+        alert('El título de la tarea no puede estar vacío.');
+        return null;
+      }
+      return title;
+    }
+
+    // =============== EVENT LISTENERS ===============
+
+    addStartBtn.addEventListener('click', () => {
+      const title = validateTaskInput();
+      if (title === null) return;
+      tasks.unshift({ title, subtasks: [] });
+      taskInput.value = '';
+      renderTasks();
+      taskInput.focus();
+    });
+
+    addEndBtn.addEventListener('click', () => {
+      const title = validateTaskInput();
+      if (title === null) return;
+      tasks.push({ title, subtasks: [] });
+      taskInput.value = '';
+      renderTasks();
+      taskInput.focus();
+    });
+
+    removeStartBtn.addEventListener('click', () => {
+      if (tasks.length === 0) {
+        alert('No hay tareas para eliminar.');
+        return;
+      }
+      if (confirm('¿Eliminar la primera tarea?')) {
+        tasks.shift();
+        renderTasks();
+      }
+    });
+
+    removeEndBtn.addEventListener('click', () => {
+      if (tasks.length === 0) {
+        alert('No hay tareas para eliminar.');
+        return;
+      }
+      if (confirm('¿Eliminar la última tarea?')) {
+        tasks.pop();
+        renderTasks();
+      }
+    });
+
+    // Búsqueda
+    searchBtn.addEventListener('click', () => {
+      const query = searchInput.value.trim().toLowerCase();
+      if (query === '') {
+        renderTasks();
+        return;
+      }
+
+      const filtered = tasks.filter(task =>
+        task.title.toLowerCase().includes(query) ||
+        task.subtasks.some(sub => sub.title.toLowerCase().includes(query))
+      );
+      
+      if (filtered.length === 0) {
+        tasksContainer.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-search"></i>
+            <h3>No se encontraron resultados</h3>
+            <p>No hay tareas que coincidan con "${query}"</p>
+          </div>
+        `;
+      } else {
+        renderTasks(filtered);
+      }
+    });
+
+    clearBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      renderTasks();
+      searchInput.focus();
+    });
+
+    // Botones de colapsar/expandir
+    collapseAllBtn.addEventListener('click', collapseAllSubtasks);
+    expandAllBtn.addEventListener('click', expandAllSubtasks);
+
+    // Modales
+    cancelSubtaskBtn.addEventListener('click', closeSubtaskModal);
+    saveSubtaskBtn.addEventListener('click', addSubtask);
+
+    cancelEditBtn.addEventListener('click', closeEditModal);
+    saveEditBtn.addEventListener('click', saveEdit);
+
+    // Cerrar modales al hacer clic fuera
+    window.addEventListener('click', (e) => {
+      if (e.target === subtaskModal) closeSubtaskModal();
+      if (e.target === editModal) closeEditModal();
+    });
+
+    // Teclas Enter
+    taskInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        addEndBtn.click();
+      }
+    });
+
+    subtaskInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        addSubtask();
+      }
+    });
+
+    editInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        saveEdit();
+      }
+    });
+
+    // =============== INICIALIZAR ===============
+    renderTasks();
+    updateStats();
+
+    // Demo inicial
+    setTimeout(() => {
+      if (tasks.length === 0) {
+        tasks = [
+          {
+            title: "Planificar proyecto final",
+            subtasks: [
+              { title: "Definir objetivos" },
+              { title: "Crear cronograma" },
+              { title: "Asignar recursos" }
+            ]
+          },
+          {
+            title: "Revisar documentación",
+            subtasks: [
+              { title: "Leer requerimientos" },
+              { title: "Tomar notas importantes" }
+            ]
+          }
+        ];
+        renderTasks();
+      }
+    }, 1000);
+  </script>
+</body>
+</html>
